@@ -14,9 +14,9 @@ import type { TeacherWithUser } from "@/types";
 
 export default function TeachersTable() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [universityFilter, setUniversityFilter] = useState("");
-  const [genderFilter, setGenderFilter] = useState("");
-  const [yearFilter, setYearFilter] = useState("");
+  const [universityFilter, setUniversityFilter] = useState("all");
+  const [genderFilter, setGenderFilter] = useState("all");
+  const [yearFilter, setYearFilter] = useState("all");
   const { toast } = useToast();
   const { token, logout } = useAuth();
   const queryClient = useQueryClient();
@@ -26,9 +26,9 @@ export default function TeachersTable() {
     queryFn: async () => {
       const params = new URLSearchParams();
       if (searchTerm) params.append("search", searchTerm);
-      if (universityFilter) params.append("university", universityFilter);
-      if (genderFilter) params.append("gender", genderFilter);
-      if (yearFilter) params.append("yearJoined", yearFilter);
+      if (universityFilter && universityFilter !== "all") params.append("university", universityFilter);
+      if (genderFilter && genderFilter !== "all") params.append("gender", genderFilter);
+      if (yearFilter && yearFilter !== "all") params.append("yearJoined", yearFilter);
       
       const response = await apiRequest("GET", `/api/teachers?${params.toString()}`, undefined, {
         headers: getAuthHeader(token),
@@ -94,9 +94,9 @@ export default function TeachersTable() {
 
   const clearFilters = () => {
     setSearchTerm("");
-    setUniversityFilter("");
-    setGenderFilter("");
-    setYearFilter("");
+    setUniversityFilter("all");
+    setGenderFilter("all");
+    setYearFilter("all");
   };
 
   const getInitials = (firstName: string, lastName: string) => {
@@ -143,7 +143,7 @@ export default function TeachersTable() {
                   <SelectValue placeholder="All Universities" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Universities</SelectItem>
+                  <SelectItem value="all">All Universities</SelectItem>
                   <SelectItem value="Harvard">Harvard University</SelectItem>
                   <SelectItem value="MIT">MIT</SelectItem>
                   <SelectItem value="Stanford">Stanford University</SelectItem>
@@ -158,7 +158,7 @@ export default function TeachersTable() {
                   <SelectValue placeholder="All" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All</SelectItem>
+                  <SelectItem value="all">All</SelectItem>
                   <SelectItem value="male">Male</SelectItem>
                   <SelectItem value="female">Female</SelectItem>
                   <SelectItem value="other">Other</SelectItem>
@@ -173,7 +173,7 @@ export default function TeachersTable() {
                   <SelectValue placeholder="All Years" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Years</SelectItem>
+                  <SelectItem value="all">All Years</SelectItem>
                   <SelectItem value="2024">2024</SelectItem>
                   <SelectItem value="2023">2023</SelectItem>
                   <SelectItem value="2022">2022</SelectItem>

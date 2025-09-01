@@ -9,7 +9,7 @@ import {
   type UserWithTeacher,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, like, and } from "drizzle-orm";
+import { eq, desc, like, and, or } from "drizzle-orm";
 
 export interface IStorage {
   // Auth Users
@@ -76,7 +76,7 @@ export class DatabaseStorage implements IStorage {
     return users.map(({ auth_user, teachers: teacher }) => ({
       ...auth_user,
       teacher: teacher || undefined,
-    }));
+    } as UserWithTeacher));
   }
 
   async updateAuthUser(id: number, user: Partial<InsertAuthUser>): Promise<AuthUser> {
@@ -196,11 +196,13 @@ export class DatabaseStorage implements IStorage {
 
     if (searchTerm) {
       conditions.push(
-        like(authUsers.firstName, `%${searchTerm}%`),
-        like(authUsers.lastName, `%${searchTerm}%`),
-        like(authUsers.email, `%${searchTerm}%`),
-        like(teachers.universityName, `%${searchTerm}%`),
-        like(teachers.department, `%${searchTerm}%`)
+        or(
+          like(authUsers.firstName, `%${searchTerm}%`),
+          like(authUsers.lastName, `%${searchTerm}%`),
+          like(authUsers.email, `%${searchTerm}%`),
+          like(teachers.universityName, `%${searchTerm}%`),
+          like(teachers.department, `%${searchTerm}%`)
+        )
       );
     }
 
@@ -216,11 +218,12 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(teachers.yearJoined, filters.yearJoined));
     }
 
+    let finalQuery = query;
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      finalQuery = query.where(and(...conditions));
     }
 
-    const results = await query.orderBy(desc(teachers.createdAt));
+    const results = await finalQuery.orderBy(desc(teachers.createdAt));
 
     return results.map(({ teachers: teacher, auth_user: user }) => ({
       ...teacher,

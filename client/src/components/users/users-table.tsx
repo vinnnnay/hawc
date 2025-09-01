@@ -105,7 +105,7 @@ export default function UsersTable() {
                         Active
                       </Badge>
                     </TableCell>
-                    <TableCell data-testid={`text-created-${user.id}`}>{formatDate(user.createdAt)}</TableCell>
+                    <TableCell data-testid={`text-created-${user.id}`}>{formatDate(user.createdAt?.toString())}</TableCell>
                     <TableCell>
                       {user.teacher ? (
                         <div className="text-sm" data-testid={`text-teacher-${user.id}`}>
